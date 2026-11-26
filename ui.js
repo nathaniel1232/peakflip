@@ -7,6 +7,7 @@ import {
   isLimited, setDaysLeft, setAvailable, grantScoreRewards, grantSecret,
   shopToday, msToNewShop, buyItem, buyBundle, giftReady, claimGift, GIFT, fitOffer, buyFit, adItemPrice, buyAdItem,
   leader, wear, equipped, setLeader, VAULT,
+  PASS, PASS_REWARDS, PASS_BONUS, passState, passReward, passDaysLeft,
 } from './meta.js';
 import { icon } from './icons.js';
 import { rpc } from './net.js';
@@ -218,10 +219,11 @@ export function showMenuUI() {
   const { have } = collectionCount();
   $('lockerSub').textContent = `${have} owned`;
   $('missionSub').textContent = `${save.missions.length} active`;
+  drawPassBar();
 }
 
 // ---------- the two modes, side by side on the home screen ----------
-const MODES = ['ski', 'idiot'];   // surf is paused for now
+const MODES = ['ski'];   // surf is paused for now; Idiot sits behind the small More button
 let modeSel = 0;
 function drawModes() {
   const best = { ski: save.best, surf: save.surf?.best };
@@ -236,6 +238,47 @@ function goMode(m) {
   if (m === 'ski') { save.lastMode = 'ski'; persist(); cfg.onPlay('endless'); }
   else if (m === 'idiot') dispatchEvent(new Event('idiot:open'));   // idiot.js
   else cfg.onRide(m);
+}
+
+
+// ---------- Winter Pass ----------
+const passBarHtml = (st, cls = '') => `<div class="passTrack ${cls}"><i style="width:${Math.min(100, st.into / st.need * 100).toFixed(1)}%"></i></div>`;
+function rewardLabel(r) {
+  if (r.coins) return { name: `${r.coins.toLocaleString()} coins`, pic: `<div class="sw passCoin">${coin}</div>`, rarity: null };
+  const it = CATALOG[r.kind].find(i => i.id === r.id);
+  return { name: it.name, kind: KIND_NAME[r.kind], pic: swatch(r.kind, it), rarity: it.rarity };
+}
+function drawPassBar() {
+  const b = $('passBtn'); if (!b) return;
+  const st = passState(), next = rewardLabel(passReward(st.level + 1));
+  b.innerHTML = `<span class="passTop"><b>${PASS.name}</b><span>Level ${st.level}</span>${st.doubleReady ? '<em>2× XP next run</em>' : ''}</span>
+    ${passBarHtml(st)}<small>Next: ${esc(next.name)} · ${st.into}/${st.need} XP</small>`;
+}
+function renderPass() {
+  const st = passState(), days = passDaysLeft();
+  const rows = PASS_REWARDS.map((r, i) => {
+    const lv = i + 1, got = lv <= st.level, l = rewardLabel(r), cur = lv === st.level + 1;
+    return `<div class="passTier ${got ? 'got' : ''} ${cur ? 'cur' : ''}">
+      <span class="lv">${lv}</span>${l.pic}
+      <span class="grow"><b>${esc(l.name)}</b>${l.kind ? `<small style="color:${RARITY[l.rarity].color}">${RARITY[l.rarity].name} ${l.kind} · only in the pass</small>` : ''}</span>
+      ${got ? icon('check') : cur ? `<small>${st.into}/${st.need}</small>` : ''}</div>`;
+  }).join('');
+  openPanel(PASS.name, `
+    <div class="passHead">
+      <div><b class="passLv">Level ${st.level}</b><span class="note">${days} days left · free for everyone</span></div>
+      ${passBarHtml(st, 'big')}
+      <div class="note">${st.into} / ${st.need} XP to level ${st.level + 1}${st.doubleReady ? ' · <b class="dbl">your first run today earns 2× XP</b>' : ''}</div>
+    </div>
+    <div class="passHow"><span><b>1</b>Ride. Distance and score earn XP.</span><span><b>2</b>Finish missions for +120 XP each.</span><span><b>3</b>Every level unlocks its reward at once.</span></div>
+    <div class="list">${rows}</div>
+    <div class="note">After level ${PASS_REWARDS.length}, every level pays ${PASS_BONUS} coins. Items from the pass are never sold in the shop.</div>`);
+}
+// the strip on the results card: XP from this run, the bar, and anything just unlocked
+function passResultHtml(p) {
+  if (!p || !p.xp) return '';
+  const st = passState();
+  const got = p.rewards.map(r => `<div class="item passGot">${r.coins ? `<div class="sw passCoin">${coin}</div>` : swatch(r.kind, r.it)}<span class="grow">Level ${r.level}: <b>${esc(r.coins ? `${r.coins} coins` : r.it.name)}</b></span><span class="val">Unlocked</span></div>`).join('');
+  return `<button class="passRes" id="passRes" type="button"><span class="passTop"><b>${PASS.name} · Level ${st.level}</b><span>+${p.xp} XP${p.doubled ? ' · 2×' : ''}</span></span>${passBarHtml(st)}</button>${got ? `<div class="list">${got}</div>` : ''}`;
 }
 
 // ---------- menu leaderboard preview ----------
@@ -817,6 +860,7 @@ function resultsCard(r, token = resultToken) {
     <div class="earn"><span>Coins earned</span><b id="earnedNum">${coin} +${earned}</b></div>
     ${doubleOffer(r)}
     ${missions}
+    ${passResultHtml(r.missions.pass)}
     <div id="resLb"></div>
     <button id="againBtn" class="btn primary big">${icon('retry')}${r.mode === 'race' ? 'Race again' : r.mode === 'level' ? 'Try again' : 'Ride again'}</button>
     <div class="row btnGrid">
@@ -833,6 +877,7 @@ function resultsCard(r, token = resultToken) {
   if ($('toChests')) $('toChests').onclick = () => { cfg.onMenu(); renderShop(); };
   $('toLb').onclick = () => { lbTab = r.mode; cfg.onMenu(); renderLeaderboard(); };
   $('shareBtn').onclick = () => share(r);
+  if ($('passRes')) $('passRes').onclick = () => { cfg.onMenu(); renderPass(); };
   if ($('doubleBtn')) $('doubleBtn').onclick = () => doubleCoins(r, earned);
   if (r.mode === 'level') {
     if ($('nextLevel')) $('nextLevel').onclick = () => cfg.onLevel(r.level + 1);
@@ -1043,12 +1088,15 @@ export function initUI(c) {
   addEventListener('keydown', e => {
     if ($('menu').classList.contains('hidden') || !$('panel').classList.contains('hidden') || $('lbReveal')) return;
     if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
-    if (e.code === 'ArrowLeft' || e.code === 'KeyA' || e.code === 'ArrowRight' || e.code === 'KeyD') { modeSel = 1 - modeSel; drawModes(); }
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA' || e.code === 'ArrowRight' || e.code === 'KeyD') { if (MODES.length > 1) { modeSel = 1 - modeSel; drawModes(); } }
     else if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat && !c.busy()) { e.preventDefault(); goMode(MODES[modeSel]); }
   });
   $('shopBtn').onclick = () => { c.sfx.init(); shopSel = null; renderShop(); };
   $('lockerBtn').onclick = () => { c.sfx.init(); renderLocker(); };
   $('missionsBtn').onclick = () => { c.sfx.init(); renderMissions(); };
+  $('passBtn').onclick = () => { c.sfx.init(); renderPass(); };
+  // the secret card game lives behind a small More button at the bottom of the home screen
+  $('moreBtn').onclick = () => { c.sfx.init(); dispatchEvent(new Event('idiot:open')); };
   $('lbBtn').onclick = () => { c.sfx.init(); lbTab = 'endless'; lbPeriod = 'all'; renderLeaderboard(); };
   $('helpBtn').onclick = () => { c.sfx.init(); renderHelp(); };
   $('settingsBtn').onclick = () => { c.sfx.init(); renderSettings(); };

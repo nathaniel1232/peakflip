@@ -119,12 +119,6 @@ export const CATALOG = {
       O('agartha', 'Agartha Guardian', 'legendary', '#3b1f6e', '#1a0f33', '#ffd166', 0, { tex: 'runes', glow: '#3cf2ff', sw: 'repeating-linear-gradient(45deg,#3b1f6e 0 6px,#3cf2ff 6px 8px)' }),
       O('hollow', 'Hollow Earth', 'epic', '#0f5e5a', '#062a28', '#7cf7d4', 0, { tex: 'crystal', glow: '#7cf7d4', sw: 'conic-gradient(#0f5e5a,#7cf7d4,#0f5e5a,#1c8c84,#0f5e5a)' }),
     ]),
-    ...inSet('halloween', [
-      O('skeleton', 'Skeleton', 'epic', '#111111', '#111111', '#f1f1f1', 0, { tex: 'skeleton', ptex: 'bones', sw: 'repeating-linear-gradient(#111 0 5px,#f1f1f1 5px 8px)' }),
-      O('pumpkin', 'Pumpkin Suit', 'rare', '#ff7518', '#2b1a0e', '#2b1a0e', 0, { tex: 'jack', glow: '#ffb000', sw: 'radial-gradient(circle at 35% 40%,#111 12%,transparent 13%),radial-gradient(circle at 65% 40%,#111 12%,transparent 13%),#ff7518' }),
-      O('vampire', 'Vampire', 'epic', '#14070a', '#0b0b0b', '#8b0000', 0, { tex: 'vampire', sw: 'linear-gradient(90deg,#14070a 35%,#b3001b 35% 65%,#14070a 65%)' }),
-      O('witch', 'Witch', 'rare', '#4b1d6b', '#111111', '#3ddc84'),
-    ]),
     ...inSet('xmas', [
       O('santa', 'Santa', 'legendary', '#d00000', '#d00000', '#ffffff'),
       O('elf', 'Workshop Elf', 'rare', '#2a9d4f', '#d62839', '#2a9d4f'),
@@ -132,6 +126,13 @@ export const CATALOG = {
       O('gingerbread', 'Gingerbread', 'epic', '#b5651d', '#7a3e12', '#fff5f8'),
       O('snowman', 'Snowman', 'rare', '#f8fbff', '#e2ebf5', '#111111'),
     ]),
+    // Winter Pass rewards: earned by levelling up the pass, never sold
+    O('snowdrift', 'Snowdrift', 'rare', '#eaf4fb', '#7d9bb5', '#ffffff', 0, { pass: true }),
+    O('guide', 'Mountain Guide', 'epic', '#c1121f', '#111111', '#f1f1f1', 0, { pass: true }),
+    O('peppermint', 'Peppermint', 'epic', '#ffffff', '#c1121f', '#c1121f', 0, { pass: true, tex: 'dots', sw: 'radial-gradient(circle,#c1121f 25%,transparent 26%) 0 0/12px 12px,#fff' }),
+    O('avalanche', 'Avalanche', 'epic', '#9fb8cc', '#ffffff', '#2f4858', 0, { pass: true, tex: 'camo', sw: 'radial-gradient(circle at 30% 30%,#fff 20%,transparent 21%),radial-gradient(circle at 70% 60%,#2f4858 22%,transparent 23%),#9fb8cc' }),
+    O('yeti', 'Yeti', 'legendary', '#f4f8fb', '#dfe9f1', '#9cc9e8', 0, { pass: true }),
+    O('wintermaster', 'Winter Champion', 'legendary', '#0b2545', '#061529', '#bfe8ff', 0, { pass: true, tex: 'grid', glow: '#bfe8ff', sw: 'linear-gradient(#bfe8ff 1px,transparent 1px) 0 0/10px 10px,linear-gradient(90deg,#bfe8ff 1px,#0b2545 1px) 0 0/10px 10px' }),
     // score rewards: unlocked by reaching a best score, never from chests
     O('medalist', 'Medalist', 'rare', '#cd7f32', '#3b2416', '#ffe0b3', 0, { score: 10000 }),
     O('champion', 'Champion', 'epic', '#c0c0c0', '#2b2d42', '#ffd23f', 0, { score: 100000 }),
@@ -180,7 +181,6 @@ export const CATALOG = {
     A('unicorn', 'Unicorn Horn', 'legendary', '#ffffff', '#ff8fab'),
     ...inSet('xmas', [A('santahat', 'Santa Hat', 'rare', '#d62839', '#ffffff'), A('antlers', 'Antlers', 'epic', '#6b4a2f', '#d62839'), A('elfhat', 'Elf Hat', 'common', '#2a9d4f', '#ffd23f')]),
     ...inSet('agartha', [A('crystal', 'Crystal Crown', 'legendary', '#3cf2ff', '#c264ff')]),
-    ...inSet('halloween', [A('pumpkinhead', 'Pumpkin Head', 'legendary', '#ff7518', '#ffd23f'), A('witchhat', 'Witch Hat', 'epic', '#2b1240', '#3ddc84')]),
     ...inSet('tradition', [A('kippah', 'Kippah', 'common', '#1d4ed8', '#ffffff'), A('fedora', 'Black Fedora', 'rare', '#111111', '#3a3a3a'), A('shtreimel', 'Shtreimel', 'epic', '#5a3a1e', '#111111')]),
   ],
   face: [
@@ -203,7 +203,6 @@ export const CATALOG = {
     A('bubblegum', 'Bubblegum', 'rare', '#ff8fab', '#ffffff'),
     ...inSet('xmas', [A('rudolph', 'Rudolph Nose', 'epic', '#ff2020', '#ffb3b3')]),
     ...inSet('agartha', [A('thirdeye', 'Third Eye', 'epic', '#3cf2ff', '#ffd166')]),
-    ...inSet('halloween', [A('fangs', 'Vampire Fangs', 'rare', '#ffffff', '#8b0000')]),
     ...inSet('tradition', [A('payot', 'Payot', 'rare', '#3b2416')]),
   ],
   back: [
@@ -225,7 +224,6 @@ export const CATALOG = {
     A('teddy', 'Teddy Bear', 'legendary', '#a0703f', '#f3d9b1'),
     ...inSet('xmas', [A('giftsack', "Santa's Sack", 'epic', '#8b5a2b', '#d62839')]),
     ...inSet('agartha', [A('innersun', 'Inner Sun', 'legendary', '#ffd166', '#3cf2ff')]),
-    ...inSet('halloween', [A('batwings', 'Bat Wings', 'epic', '#1b1b1b', '#5a0f2e'), A('scythe', 'Reaper Scythe', 'legendary', '#c9d3dc', '#3b2416')]),
     ...inSet('tradition', [A('tallitshawl', 'Tallit Shawl', 'rare', '#f6f3ea', '#1d4ed8')]),
   ],
   ski: [
@@ -259,9 +257,11 @@ export const CATALOG = {
     S('camo', 'Camo', 'common', '#6b705c', '#3a3a2c'),
     S('checker', 'Checker', 'rare', '#111111', '#ffffff'),
     S('ghost', 'Ghost', 'epic', '#f1f5ff', '#bde0fe', true),
+    S('frostedge', 'Frost Edge', 'rare', '#dff3ff', '#4cc3ff', false), S('pine', 'Pine', 'rare', '#2d6a4f', '#ffffff', false),
+    S('blizzard', 'Blizzard', 'epic', '#ffffff', '#bfe8ff', true), S('midnightrun', 'Midnight Run', 'epic', '#0b2545', '#4cc3ff', true),
+    S('diamonddust', 'Diamond Dust', 'legendary', '#e8f8ff', '#ffffff', true),
     ...inSet('xmas', [S('candycane', 'Candy Cane', 'rare', '#d62839', '#ffffff')]),
     ...inSet('agartha', [S('crystal', 'Crystal', 'epic', '#7cf7d4', '#3cf2ff', true)]),
-    ...inSet('halloween', [S('bone', 'Bone', 'rare', '#f1f1f1', '#111111')]),
   ],
   trail: [
     Tr('none', 'No Trail', 'common', null),
@@ -289,15 +289,18 @@ export const CATALOG = {
     Tr('sunrise', 'Sunrise', 'rare', ['#ff7b00', '#ffd60a', '#ff4fa3']),
     Tr('frostfire', 'Frostfire', 'epic', ['#4cc3ff', '#ff4800', '#ffffff']),
     Tr('leaves', 'Autumn Leaves', 'common', ['#d97706', '#b45309', '#facc15']),
+    Tr('flakes', 'Snowflakes', 'rare', ['#ffffff', '#bfe8ff', '#e0f4ff']), Tr('northern', 'Northern Lights', 'epic', ['#3cf2a6', '#4cc3ff', '#c77dff']),
+    Tr('cocoa', 'Hot Cocoa', 'rare', ['#8d5b3c', '#f2e8cf', '#ffffff']), Tr('wake', 'Glacier Wake', 'epic', ['#4cc3ff', '#ffffff', '#0077b6']),
+    Tr('polar', 'Polar Night', 'epic', ['#0b2545', '#4cc3ff', '#ffffff']), Tr('crown', 'Winter Crown', 'legendary', ['#ffd23f', '#bfe8ff', '#ffffff']),
     ...inSet('xmas', [Tr('tinsel', 'Tinsel', 'epic', ['#d62839', '#2a9d4f', '#ffd23f', '#ffffff'])]),
     ...inSet('agartha', [Tr('aurora', 'Inner Aurora', 'legendary', ['#3cf2ff', '#c264ff', '#7cf7d4'])]),
-    ...inSet('halloween', [Tr('spooky', 'Spooky', 'epic', ['#ff7518', '#8a2be2', '#3ddc84'])]),
   ],
 };
 // score rewards and secrets that aren't outfits (the A/S/Tr helpers don't take extras)
 const tag = (kind, id, extra) => Object.assign(CATALOG[kind].find(i => i.id === id), extra);
 tag('hat', 'goldhelm', { score: 50000 }); tag('hat', 'peakcrown', { score: 1000000 }); tag('back', 'trophy', { score: 250000 });
 tag('ski', 'silver', { score: 25000 }); tag('trail', 'comet', { score: 750000 });
+for (const [k, id] of [['ski', 'frostedge'], ['ski', 'pine'], ['ski', 'blizzard'], ['ski', 'midnightrun'], ['ski', 'diamonddust'], ['trail', 'flakes'], ['trail', 'northern'], ['trail', 'cocoa'], ['trail', 'wake'], ['trail', 'polar'], ['trail', 'crown']]) tag(k, id, { pass: true });
 tag('hat', 'bunny', { secret: true });
 
 // Full looks for the Locker's Fits tab. Wearing a fit equips every piece you own; missing pieces stay as they are.
@@ -305,7 +308,6 @@ tag('hat', 'bunny', { secret: true });
 // from ordinary chests. Anything you got stays yours forever. Change the dates to run a set again.
 export const SETS = {
   agartha:   { name: 'Agartha',   color: '#3cf2ff', blurb: 'Glowing crystals from the inner earth' },
-  halloween: { name: 'Halloween', color: '#ff7518', blurb: 'Pumpkins, bones and bats', until: '2026-11-08' },
   tradition: { name: 'Shabbat',   color: '#9db8ff', blurb: 'Traditional Jewish dress', until: '2026-11-30' },
   xmas:      { name: 'Christmas', color: '#2a9d4f', blurb: 'Santa, elves and reindeer', until: '2027-01-06' },
   looks:     { name: 'Looks',     color: '#4cc3ff', blurb: 'Complete outfits made from shop items' },
@@ -352,10 +354,6 @@ export const FITS = [
   { id: 'spacewalk', name: 'Spacewalker', set: 'looks', pieces: { outfit: 'astronaut', hat: 'none', face: 'none', back: 'backpack', ski: 'chrome', trail: 'void' } },
   { id: 'agartha', name: 'Agartha Guardian', set: 'agartha', pieces: { outfit: 'agartha', hat: 'crystal', face: 'thirdeye', back: 'innersun', ski: 'crystal', trail: 'aurora' } },
   { id: 'hollow', name: 'Hollow Earth Explorer', set: 'agartha', pieces: { outfit: 'hollow', hat: 'none', face: 'thirdeye', back: 'none', ski: 'crystal', trail: 'aurora' } },
-  { id: 'reaper', name: 'Grim Reaper', set: 'halloween', pieces: { outfit: 'skeleton', hat: 'none', face: 'none', back: 'scythe', ski: 'bone', trail: 'spooky' } },
-  { id: 'jack', name: "Jack-o'-Lantern", set: 'halloween', pieces: { outfit: 'pumpkin', hat: 'pumpkinhead', face: 'none', back: 'none', trail: 'spooky' } },
-  { id: 'count', name: 'The Count', set: 'halloween', pieces: { outfit: 'vampire', hat: 'none', face: 'fangs', back: 'batwings', trail: 'spooky' } },
-  { id: 'witch', name: 'Witch', set: 'halloween', pieces: { outfit: 'witch', hat: 'witchhat', face: 'none', back: 'none', trail: 'spooky' } },
   { id: 'santa', name: 'Santa Claus', set: 'xmas', pieces: { outfit: 'santa', hat: 'santahat', face: 'none', back: 'giftsack', ski: 'candycane', trail: 'tinsel' } },
   { id: 'elf', name: 'Workshop Elf', set: 'xmas', pieces: { outfit: 'elf', hat: 'elfhat', face: 'none', back: 'none', ski: 'candycane' } },
   { id: 'rudolph', name: 'Rudolph', set: 'xmas', pieces: { outfit: 'reindeer', hat: 'antlers', face: 'rudolph', back: 'none', trail: 'tinsel' } },
@@ -373,17 +371,24 @@ if (CG.build) {
   for (const k of themed) delete SETS[k];
 }
 export const fitOwned = f => Object.entries(f.pieces).filter(([k, id]) => save.inv[k].includes(id)).length;
+// the old Halloween set, removed in November 2026
+const REMOVED = new Set(['outfit:skeleton', 'outfit:pumpkin', 'outfit:vampire', 'outfit:witch', 'hat:pumpkinhead', 'hat:witchhat',
+  'face:fangs', 'back:batwings', 'back:scythe', 'ski:bone', 'trail:spooky']);
 // fills in anything a save from an older version (or another device) is missing
 export function normalizeSave() {
   save.inv = save.inv || {}; save.eq = save.eq || {};
   for (const k of Object.keys(CATALOG)) {
     if (!Array.isArray(save.inv[k]) || !save.inv[k].length) save.inv[k] = [CATALOG[k][0].id];
-    if (!save.eq[k]) save.eq[k] = CATALOG[k][0].id;
+    // items taken out of the game leave the inventory; whoever wore one gets their first item back
+    save.inv[k] = save.inv[k].filter(id => !REMOVED.has(`${k}:${id}`));
+    if (!save.inv[k].length) save.inv[k] = [CATALOG[k][0].id];
+    if (!save.eq[k] || REMOVED.has(`${k}:${save.eq[k]}`)) save.eq[k] = save.inv[k][0];
   }
   for (const k of ['best', 'coins', 'runs', 'freeChestAt', 'pity', 'chestsOpened', 'missionsDone']) save[k] = +save[k] || 0;
   save.adProgress = save.adProgress || {}; save.adCount = save.adCount || {}; save.missions = save.missions || [];
   save.gear = save.gear || 'ski';
 }
+normalizeSave();
 export const KIND_NAME = { outfit: 'Outfit', hat: 'Hat', face: 'Face', back: 'Back', ski: 'Skis/Board', trail: 'Trail' };
 export const item = (kind, id) => CATALOG[kind].find(i => i.id === id) || CATALOG[kind][0];
 // ---------- the World #1 outfit ----------
@@ -434,7 +439,7 @@ export function shopToday(day = utcToday()) {
   const rng = mulberry(hash('peakflip-shop-' + day));
   const all = [];
   for (const kind of Object.keys(CATALOG)) for (const it of CATALOG[kind])
-    if (it.id !== 'none' && !it.ad && !it.score && !it.secret && !it.leader && !it.vault && (!isLimited(it) || setAvailable(it.set))) all.push({ kind, it, price: PRICE[it.rarity] });
+    if (it.id !== 'none' && !it.pass && !it.ad && !it.score && !it.secret && !it.leader && !it.vault && (!isLimited(it) || setAvailable(it.set))) all.push({ kind, it, price: PRICE[it.rarity] });
   const take = (list, n) => { const out = [], pool = list.slice(); while (out.length < n && pool.length) out.push(pool.splice((rng() * pool.length) | 0, 1)[0]); return out; };
   const normal = all.filter(x => !isLimited(x.it));
   const featured = take(normal.filter(x => x.it.rarity === 'legendary' || x.it.rarity === 'epic'), 2);
@@ -471,7 +476,7 @@ export function buyBundle() {
 export const FIT_DISCOUNT = 0.8;
 export function fitOffer(f) {
   const missing = Object.entries(f.pieces).filter(([k, id]) => id !== 'none' && !save.inv[k].includes(id))
-    .map(([kind, id]) => ({ kind, it: item(kind, id) })).filter(x => !x.it.ad && !x.it.score && !x.it.secret && !x.it.leader && !x.it.vault);
+    .map(([kind, id]) => ({ kind, it: item(kind, id) })).filter(x => !x.it.pass && !x.it.ad && !x.it.score && !x.it.secret && !x.it.leader && !x.it.vault);
   const full = missing.reduce((n, x) => n + PRICE[x.it.rarity], 0);
   return { missing, was: full, price: missing.length ? round50(full * FIT_DISCOUNT) : 0, available: setAvailable(f.set) };
 }
@@ -498,6 +503,52 @@ export const collectionCount = () => {
   for (const k of Object.keys(CATALOG)) { total += CATALOG[k].filter(i => !i.leader && !i.vault).length; have += save.inv[k].filter(id => !item(k, id).vault).length; }
   return { have, total };
 };
+
+
+// ---------- Winter Pass: a free reward track that fills up just by playing ----------
+// Every run earns XP (distance, score and finished missions); the first run of each day counts double. Each level
+// pays out at once: coins, or an item you can only get here. After the last level every level pays bonus coins.
+export const PASS = { name: 'Winter Pass', season: 'winter-2026', ends: '2027-02-28', xpPerLevel: 400 };
+const PI = (kind, id) => ({ kind, id }), PC = coins => ({ coins });
+export const PASS_REWARDS = [
+  PC(100), PI('trail', 'flakes'), PC(150), PI('ski', 'frostedge'), PI('outfit', 'snowdrift'),
+  PC(200), PI('trail', 'northern'), PC(200), PI('ski', 'pine'), PI('outfit', 'guide'),
+  PC(250), PI('trail', 'cocoa'), PC(250), PI('ski', 'blizzard'), PI('outfit', 'peppermint'),
+  PC(300), PI('trail', 'wake'), PC(300), PI('ski', 'midnightrun'), PI('outfit', 'avalanche'),
+  PC(400), PI('trail', 'polar'), PC(400), PI('ski', 'diamonddust'), PI('outfit', 'yeti'),
+  PC(500), PI('trail', 'crown'), PC(600), PC(800), PI('outfit', 'wintermaster'),
+];
+export const PASS_BONUS = 300;   // coins for every level past the last one
+export const passDaysLeft = () => Math.max(0, Math.round((Date.parse(PASS.ends) - Date.parse(utcToday())) / 864e5));
+export function passState() {
+  if (!save.pass || save.pass.season !== PASS.season) save.pass = { season: PASS.season, xp: 0, level: 0, day: '' };
+  const p = save.pass, into = p.xp - p.level * PASS.xpPerLevel;
+  return { level: p.level, xp: p.xp, into, need: PASS.xpPerLevel, doubleReady: p.day !== utcToday(), max: PASS_REWARDS.length };
+}
+export const passReward = level => PASS_REWARDS[level - 1] || PC(PASS_BONUS);   // level is 1-based
+// XP for one finished run (stats from `run`), plus 120 per finished mission
+export function runXp(missionsDone = 0) {
+  const base = 30 + Math.floor(Math.min(run.dist, 6000) / 25) + Math.floor(Math.min(run.score, 200000) / 800) + missionsDone * 120;
+  return Math.min(base, 900);
+}
+// adds XP and grants every level reached. Returns { xp, doubled, from, to, rewards: [{ level, coins } | { level, kind, it }] }
+export function addPassXp(xp) {
+  const st = passState(), p = save.pass, doubled = st.doubleReady && xp > 0;
+  if (doubled) { xp *= 2; p.day = utcToday(); }
+  const from = p.level; p.xp += xp;
+  const rewards = [];
+  while (p.xp >= (p.level + 1) * PASS.xpPerLevel) {
+    p.level++;
+    const r = passReward(p.level);
+    if (r.coins) { save.coins += r.coins; rewards.push({ level: p.level, coins: r.coins }); }
+    else {
+      const it = item(r.kind, r.id);
+      if (!save.inv[r.kind].includes(r.id)) save.inv[r.kind].push(r.id);
+      rewards.push({ level: p.level, kind: r.kind, it });
+    }
+  }
+  return { xp, doubled, from, to: p.level, rewards };
+}
 
 // ---------- missions ----------
 // All missions are "in a single run" so every run is a fresh shot at them.
@@ -558,7 +609,8 @@ export function settleMissions() {
   save.coins += total;
   save.missions = save.missions.filter(m => !done.includes(m));
   ensureMissions();
-  return { done, total };
+  const pass = addPassXp(runXp(done.length));
+  return { done, total, pass };
 }
 ensureMissions();
 

@@ -62,3 +62,6 @@
     #lessonTitle { font-size: 17px; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* the guide links and About section are for the self-hosted site; the portal keeps only the More button */
+.noCg { display: none !important; }

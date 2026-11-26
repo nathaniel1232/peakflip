@@ -30,7 +30,7 @@ This makes `peak-flip-crazygames.zip` (and the same files unzipped in `dist/craz
 - makes every "watch to unlock" item one ad (CrazyGames doesn't allow one reward to need several ads), and also sells it
   for coins (2× its rarity price), since CrazyGames wants players to have an option besides the ad
 - is simpler: only **Endless** and the **Daily Race** (the "other" button is just "race"; no Off-piste, no Levels), no secret
-  cabin, no Agartha or North Pole worlds, and none of the themed item sets (Agartha, Christmas, Halloween, Shabbat) in the
+  cabin, no Agartha or North Pole worlds, and none of the themed item sets (Agartha, Christmas, Shabbat) in the
   shop, chests, bundles or locker. No Coins leaderboard either; that's on your own site only
 - skips the Norwegian "Ideer?" popup (CrazyGames needs English), the move to www.peakflip.io, Vercel analytics, and the ".io"
   in the logo (pointing players at another place to play counts as cross-promotion)

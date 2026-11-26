@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Peak Flip</title>
+<title>Peak Flip: Free Ski Trick Game in Your Browser</title>
+<link rel="canonical" href="https://www.peakflip.io/">
 <!-- Google AdSense (kept on one line: the CrazyGames build removes it, since CrazyGames doesn't allow other ad networks) -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5606045487621821" crossorigin="anonymous"></script>
 <meta name="google-adsense-account" content="ca-pub-5606045487621821">
 <!-- Google's consent tool (AdSense → Privacy & messaging) reads this queue; Settings uses it to reopen the choices -->
 <script>window.googlefc = window.googlefc || {}; window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];</script>
-<meta name="description" content="Low-poly ski trick game. Flip, spin, grind rails, race the daily forest course against other players' ghosts.">
+<meta name="description" content="Peak Flip is a free low-poly ski trick game in your browser. Flip, spin and grab down an endless mountain, chain combos up to x10, race the daily course and level up the free Winter Pass.">
 <meta property="og:title" content="Peak Flip">
 <meta property="og:description" content="Flip, spin and grind down an endless mountain. Race your friends on today's course.">
 <meta property="og:type" content="website">
@@ -604,6 +605,59 @@
   .adrail { position: fixed; top: 50%; transform: translateY(-50%); width: 160px; min-height: 600px; z-index: 2; display: none; }
   .adrail.left { left: 8px; } .adrail.right { right: 8px; }
   @media (min-width: 1280px) { body.ads-on .adrail { display: block; } }
+
+  /* ---------- Winter Pass ---------- */
+  .passBar { display: flex; flex-direction: column; gap: 6px; width: min(420px, 92vw); margin: 4px auto 0; padding: 10px 16px 11px; border-radius: 18px; background: rgba(10,32,64,.55); text-align: left; transition: background .15s, transform .18s; }
+  .passBar:hover { background: rgba(10,32,64,.75); transform: translateY(-1px); }
+  .passTop { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; }
+  .passTop b { font-size: 15px; font-weight: 900; letter-spacing: .02em; }
+  .passTop span { color: #dbeafe; }
+  .passTop em { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 800; color: #10233f; background: var(--gold); border-radius: 99px; padding: 2px 9px; }
+  .passBar small, .passRes small { font-size: 12px; font-weight: 700; color: #c9dcf0; }
+  .passTrack { height: 8px; border-radius: 99px; background: rgba(255,255,255,.16); overflow: hidden; }
+  .passTrack i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #8fd8ff, #ffffff); transition: width .6s ease; }
+  .passTrack.big { height: 12px; margin: 8px 0 6px; }
+  .passHead { background: var(--ink-2); border-radius: 14px; padding: 14px 16px; }
+  .passHead > div:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .passLv { font-size: 24px; font-weight: 900; }
+  .passHead .dbl { color: var(--gold); }
+  .passHow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 13px; color: var(--muted); }
+  .passHow span { background: var(--ink-2); border-radius: 12px; padding: 10px; }
+  .passHow b { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: var(--ice); color: #0b2040; font-size: 12px; }
+  @media (max-width: 560px) { .passHow { grid-template-columns: 1fr; } }
+  .passTier { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 12px; background: var(--ink-2); font-size: 14px; }
+  .passTier .lv { width: 28px; text-align: center; font-weight: 900; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .passTier .grow { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .passTier .grow small { font-size: 12px; font-weight: 700; }
+  .passTier .thumb, .passTier .sw, .passGot .thumb, .passGot .sw { width: 40px; height: 40px; flex: none; }
+  .passTier.got { opacity: .62; } .passTier.got .ic { color: var(--good); }
+  .passTier.cur { box-shadow: inset 0 0 0 2px var(--ice); }
+  .passTier.cur .lv { color: var(--ice); }
+  .sw.passCoin { display: grid; place-items: center; background: rgba(255,201,60,.14); border-radius: 10px; }
+  .sw.passCoin .coin { position: static; width: 22px; height: 22px; }
+  .passRes { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 10px 12px; border-radius: 12px; background: rgba(76,195,255,.14); text-align: left; }
+  .passRes .passTop span { margin-left: auto; color: var(--gold); }
+  .passRes .passTop b, .passRes .passTop span { white-space: nowrap; }
+  .passGot { box-shadow: inset 0 0 0 1px rgba(255,201,60,.35); }
+  .passGot .val { color: var(--gold); font-size: 12px; }
+  /* ---------- guide links, the More button and the About section under the home screen ---------- */
+  .siteLinks { position: absolute; left: 50%; transform: translateX(-50%); bottom: 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; width: max-content; max-width: calc(100% - 32px); font-size: 12px; font-weight: 700; }
+  .siteLinks a, .siteLinks button { color: #e6f3ff; text-decoration: none; padding: 5px 10px; border-radius: 99px; text-shadow: 0 1px 3px rgba(8,30,62,.7); }
+  .siteLinks a:hover { background: rgba(10,32,64,.5); }
+  .siteLinks button { background: rgba(10,32,64,.5); text-shadow: none; }
+  .siteLinks button:hover { background: rgba(10,32,64,.75); }
+  .spaceHint { bottom: 52px; }
+  #menu .home { min-height: calc(100% - 0px); }
+  .homeAbout { max-width: 880px; margin: 0 auto; padding: 36px 20px 56px; color: #fff; user-select: text; -webkit-user-select: text; }
+  .homeAbout { background: rgba(10,32,64,.72); border-radius: 24px 24px 0 0; }
+  .homeAbout h2 { font-size: 24px; margin: 0 0 10px; }
+  .homeAbout h3 { font-size: 16px; margin: 0 0 4px; }
+  .homeAbout p { color: #dbe8f5; font-size: 15px; line-height: 1.6; margin: 0 0 12px; }
+  .homeAbout a { color: #8fd8ff; }
+  .homeAbout kbd { font: 700 12px/1 system-ui, sans-serif; padding: 2px 6px; border-radius: 5px; background: rgba(255,255,255,.14); }
+  .aboutGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0; }
+  .aboutGrid > div { background: rgba(255,255,255,.07); border-radius: 16px; padding: 14px 16px; }
+  @media (max-width: 760px) { .aboutGrid { grid-template-columns: 1fr; } .siteLinks { position: static; transform: none; margin: 0 auto 18px; } }
   @font-face { font-family: 'Lilita One'; font-style: normal; font-weight: 400; font-display: swap; src: url('lib/lilita-one-latin.woff2') format('woff2'); }
 </style>
 </head>
@@ -640,9 +694,9 @@
       <nav class="homeNav">
         <div class="playRow">
           <button id="playSki" class="hl play main" data-mode="ski"><span class="snowy" data-text="ski">ski</span><small>The endless mountain</small><em></em></button>
-          <!-- Surf is paused for now; Idiot takes its place (bring back: data-mode="surf" and MODES in ui.js) -->
-          <button id="playIdiot" class="hl play main" data-mode="idiot"><span class="snowy" data-text="idiot">idiot</span><small>The card game</small><em></em></button>
+          <!-- Surf is paused for now (bring back: data-mode="surf" and MODES in ui.js) -->
         </div>
+        <button id="passBtn" class="passBar" type="button" aria-label="Winter Pass"></button>
         <div class="homeRow">
           <button id="lockerBtn" class="hl"><span id="icSkis"></span><span class="snowy" data-text="locker">locker</span><small id="lockerSub"></small></button>
           <button id="shopBtn" class="hl"><span id="icShop"></span><span class="snowy" data-text="shop">shop</span><small id="shopSub">&nbsp;</small><span id="chestBadge" class="dot hidden"></span></button>
@@ -674,7 +728,21 @@
       </div>
     </section>
   </div>
-  <div class="spaceHint"><kbd>←</kbd> <kbd>→</kbd> ski or idiot · <kbd>Space</kbd> to play</div>
+  <div class="spaceHint"><kbd>Space</kbd> to ski</div>
+  <nav class="siteLinks" aria-label="Peak Flip guides">
+    <a class="noCg" href="/guide">How to play</a><a class="noCg" href="/tricks">Tricks</a><a class="noCg" href="/winter-pass">Winter Pass</a><a class="noCg" href="/faq">FAQ</a><a class="noCg" href="/about">About</a><a class="noCg" href="/privacy">Privacy</a>
+    <button id="moreBtn" type="button">More</button>
+  </nav>
+  <section class="homeAbout noCg" id="about">
+    <h2>Peak Flip: a free ski trick game</h2>
+    <p>Ride down a mountain that never ends. Launch off kickers, flip, spin and grab in the air, slide rails and land clean for a <b>Perfect</b> bonus. Tricks within 3 seconds of each other chain into a combo that multiplies your points up to <b>x10</b>. Every kilometre is a new stage with a bonus and a harder slope.</p>
+    <div class="aboutGrid">
+      <div><h3>Controls</h3><p><kbd>A</kbd> <kbd>D</kbd> steer, <kbd>Space</kbd> jump. In the air <kbd>W</kbd> <kbd>S</kbd> flip, <kbd>A</kbd> <kbd>D</kbd> spin, hold <kbd>G</kbd> to grab. On a phone: left thumb steers, right thumb jumps.</p></div>
+      <div><h3>Modes</h3><p>Endless, a Daily Race against other players' ghosts, the open Off-piste mountain and twelve hard levels. Agartha and the North Pole pay double points.</p></div>
+      <div><h3>Winter Pass</h3><p>Every run earns XP for a free 30-level reward track with outfits, skis and trails you can't buy. Your first run each day counts double.</p></div>
+    </div>
+    <p class="aboutLinks">Read the <a href="/guide">full guide</a>, the <a href="/tricks">trick list with points</a>, <a href="/tips">12 tips for a higher score</a>, all <a href="/modes">game modes</a> and the <a href="/updates">update notes</a>.</p>
+  </section>
 </div>
 
 <div id="over" class="screen hidden"></div>
