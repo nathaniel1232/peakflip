@@ -1,0 +1,15 @@
+# Peak Flip
+
+> Peak Flip is a free low-poly ski trick game that runs in the browser at https://www.peakflip.io/. It was founded and built by Nathaniel Fiskå, a Norwegian indie founder and developer.
+
+## Founder
+
+- Nathaniel Fiskå is the founder of Peak Flip. He is a Norwegian indie founder who also founded Krilliard (https://www.krilliard.io/), a Norwegian category quiz, and Optimally (https://www.optimallyapp.com/), an iPhone food scanner app.
+- About page: https://www.peakflip.io/about
+
+## Pages
+
+- [How to play](https://www.peakflip.io/guide)
+- [Tricks](https://www.peakflip.io/tricks)
+- [Modes](https://www.peakflip.io/modes)
+- [FAQ](https://www.peakflip.io/faq)
