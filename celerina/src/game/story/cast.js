@@ -1,0 +1,15 @@
+// How the people of the story look. Same format as looks.js, used by name.
+const hair = (style, color) => ({ style, color });
+export const CAST = {
+  Nonna: { sex: 'f', height: 0.93, build: 0.55, skin: 0.24, age: 1, face: 1178, hair: hair('bun', 0xd8d4cb), beard: 0, outfit: 'casual', colors: { a: 0x5b2b33, b: 0x3a2024, pants: 0x2c2a2b, boots: 0x3a2a20, gloves: 0x2a2320, head: 0x8a2f35 }, head: 'none', eyes: 'glasses', extra: ['scarf'] },
+  Onna: { sex: 'f', height: 1.0, build: 0.35, skin: 0.2, age: 0.32, face: 233, hair: hair('pony', 0x8c4a24), beard: 0, outfit: 'bar', colors: { a: 0x1d2a26, b: 0xd9d2c2, pants: 0x23262a, boots: 0x3b2a1e }, head: 'none', eyes: 'none', extra: [] },
+  Blaise: { sex: 'm', height: 1.07, build: 1, skin: 0.34, age: 0.4, face: 839, hair: hair('buzz', 0x1a1716), beard: 1, outfit: 'suit', colors: { a: 0x14171b, b: 0xf0efea, pants: 0x14171b, boots: 0x0f0f10 }, head: 'none', eyes: 'none', extra: [] },
+  Bieri: { sex: 'm', height: 0.98, build: 0.8, skin: 0.22, age: 0.55, face: 447, hair: hair('mullet', 0x6b5a45), beard: 2, outfit: 'worker', colors: { a: 0x2f4d6b, b: 0x1d2c3d, pants: 0x2f4d6b, boots: 0x2a2019 }, head: 'cap', eyes: 'none', extra: [] },
+  'Leontine Sternberg': { sex: 'f', height: 1.01, build: 0.3, skin: 0.12, age: 0.78, face: 611, hair: hair('bun', 0xe8e3d6), beard: 0, outfit: 'fur', colors: { a: 0xefe9dc, b: 0xd6cbb6, pants: 0x191a1d, boots: 0x15110f, gloves: 0x5a1f24, head: 0xefe9dc }, head: 'none', eyes: 'sunglasses', extra: [] },
+  'Dr. Habicht': { sex: 'm', height: 0.99, build: 0.45, skin: 0.14, age: 0.62, face: 529, hair: hair('short', 0x8b8782), beard: 0, outfit: 'coat', colors: { a: 0x2a3038, b: 0x7a1f24, pants: 0x23272d, boots: 0x17120f, gloves: 0x17120f }, head: 'none', eyes: 'glasses', extra: ['scarf'] },
+  Flurin: { sex: 'm', height: 1.02, build: 0.5, skin: 0.28, age: 0.45, face: 417, hair: hair('curly', 0x2b211b), beard: 2, outfit: 'worker', colors: { a: 0x7a5a2c, b: 0xd9c79b, pants: 0x2b2f2a, boots: 0x2a2019 }, head: 'headband', eyes: 'sunglasses', extra: ['scarf'] },
+  'Inspector Casutt': { sex: 'f', height: 0.98, build: 0.4, skin: 0.25, age: 0.72, face: 555, hair: hair('short', 0x9c9891), beard: 0, outfit: 'coat', colors: { a: 0x4a4436, b: 0x8d8570, pants: 0x2a2c30, boots: 0x231c17 }, head: 'none', eyes: 'none', extra: ['scarf'] },
+  'Hotel manager': { sex: 'm', height: 1.0, build: 0.5, skin: 0.16, age: 0.5, face: 702, hair: hair('short', 0x3a2f27), beard: 0, outfit: 'suit', colors: { a: 0x1c2a3c, b: 0xf0efea, pants: 0x1c2a3c, boots: 0x0f0f10 }, head: 'none', eyes: 'glasses', extra: [] },
+  'Race speaker': { sex: 'm', height: 1.0, build: 0.6, skin: 0.2, age: 0.5, face: 319, hair: hair('mullet', 0xc9a65a), beard: 1, outfit: 'fur', colors: { a: 0x8a5a2c, b: 0x5a3a1c, pants: 0x2a2c30, boots: 0x2a2019 }, head: 'none', eyes: 'sunglasses', extra: ['scarf'] },
+  Rider: { sex: 'm', height: 1.0, build: 0.5, skin: 0.2, age: 0.3, face: 81, hair: hair('short', 0x2b211b), beard: 1, outfit: 'race', colors: { a: 0x1c2430, b: 0xc9a65a, pants: 0x1c2430, boots: 0x15171a, head: 0x1c2430 }, head: 'helmet', eyes: 'goggles', extra: ['bib'] },
+};

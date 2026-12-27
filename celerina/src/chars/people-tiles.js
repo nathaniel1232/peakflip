@@ -1,0 +1,41 @@
+// Small tileable surface patterns, computed once at load: weave, nylon, wool, knit, fur, leather, denim, suiting, skin, hair, stretch knit.
+// Each layer: normal x, normal y, brightness, roughness (0.5 = neutral).
+const N = 256;
+export const TILES = 13;
+const hash = (x, y, s) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1274126177); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+/** periodic value noise, u v in tiles (0..1), px py cells per tile */
+function vn(u, v, px, py, s) { u *= px; v *= py; const X = Math.floor(u), Y = Math.floor(v), f = u - X, g = v - Y, a = f * f * (3 - 2 * f), b = g * g * (3 - 2 * g), m = (i, j) => hash((((X + i) % px) + px) % px, (((Y + j) % py) + py) % py, s), p = m(0, 0), q = m(1, 0), r = m(0, 1), t = m(1, 1); return p + (q - p) * a + (r + (t - r) * a - p - (q - p) * a) * b; }
+const fbm = (u, v, px, py, s, o = 4) => { let r = 0, a = 0.5, n = 0; for (let i = 0; i < o; i++) { r += a * vn(u, v, px, py, s + i); n += a; a *= 0.55; px *= 2; py *= 2; } return r / n; };
+const tri = (x) => 1 - Math.abs(((x % 1) + 1) % 1 * 2 - 1), sat = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+/** list of short fibres drawn into a wrapped height field */
+function strands(n, len, wid, ang, spread, seed, curl = 0) {
+  const H = new Float32Array(N * N); for (let i = 0; i < n; i++) { let x = hash(i, 1, seed) * N, y = hash(i, 2, seed) * N, a = ang + (hash(i, 3, seed) - 0.5) * spread; const l = len * (0.5 + hash(i, 4, seed)), h = 0.35 + 0.65 * hash(i, 5, seed), c = (hash(i, 6, seed) - 0.5) * curl; for (let t = 0; t < l; t++) { const k = Math.sin(Math.PI * t / l) * h; for (let q = -wid; q <= wid; q++) { const X = ((Math.round(x - Math.sin(a) * q) % N) + N) % N, Y = ((Math.round(y + Math.cos(a) * q) % N) + N) % N, j = Y * N + X, v = k * (1 - Math.abs(q) / (wid + 1)); if (v > H[j]) H[j] = v; } x += Math.cos(a); y += Math.sin(a); a += c / l; } } return H;
+}
+export function makeTiles() {
+  const out = new Uint8Array(N * N * 4 * TILES); out.fill(128);
+  const layer = (l, f, relief, tone = 1, rough = 0.5) => {
+    const H = typeof f === 'function' ? new Float32Array(N * N) : f, C = typeof f === 'function' ? new Float32Array(N * N) : null; if (C) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const r = f(x / N, y / N); if (typeof r === 'number') { H[y * N + x] = r; C[y * N + x] = r; } else { H[y * N + x] = r[0]; C[y * N + x] = r[1]; } }
+    const src = C || H; let mean = 0; for (const v of src) mean += v / src.length; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x, dx = (H[y * N + ((x + 1) & 255)] - H[y * N + ((x + 255) & 255)]) * relief, dy = (H[((y + 1) & 255) * N + x] - H[((y + 255) & 255) * N + x]) * relief, o = (l * N * N + i) * 4, k = 1 / Math.hypot(dx, dy, 1), c = (src[i] - mean) * tone; out[o] = 127.5 - dx * k * 127; out[o + 1] = 127.5 + dy * k * 127; out[o + 2] = Math.max(0, Math.min(255, 128 + c * 255)); out[o + 3] = Math.max(0, Math.min(255, 128 - c * 255 * rough)); }
+  };
+  const plain = (u, v, n) => { const a = Math.sin(u * Math.PI * 2 * n), b = Math.sin(v * Math.PI * 2 * n), w = (Math.floor(u * n) + Math.floor(v * n)) & 1; return w ? Math.abs(a) * 0.8 : Math.abs(b) * 0.8; };
+  layer(1, (u, v) => plain(u, v, 32) * 0.5 + fbm(u, v, 5, 5, 3) * 0.35 + vn(u, v, 3, 60, 7) * 0.12 + vn(u, v, 60, 3, 8) * 0.12, 0.8, 0.35);
+  layer(2, (u, v) => { const a = fbm(u, v, 7, 4, 11, 5), b = fbm(u, v, 5, 9, 12, 4); return Math.abs(a - 0.5) * 1.6 + Math.abs(b - 0.5) * 1.2; }, 2.6, 0.15);
+  { const H = strands(5200, 26, 0, 0, 6.3, 5, 2.5), F = strands(260, 34, 1, 0, 6.3, 6, 3); layer(3, (u, v) => { const i = Math.floor(v * N) * N + Math.floor(u * N); return [H[i] * 0.7 + F[i] * 0.4, H[i] * 0.35 + F[i] * 0.5 + fbm(u, v, 6, 6, 8) * 0.5]; }, 1.6, 0.9); }
+  layer(4, (u, v) => { const n = 9, m = 12, cu = (u * n) % 1, row = v * m, side = cu < 0.5 ? cu * 2 : (1 - cu) * 2, vv = (((row + (1 - side) * 0.55) % 1) + 1) % 1, body = Math.sin(vv * Math.PI) ** 0.7 * (0.35 + 0.65 * Math.sin(side * Math.PI) ** 0.6), f = hash(Math.floor(u * N), Math.floor(v * N), 9) * 0.1 + fbm(u, v, 40, 40, 14, 2) * 0.12; return [body + f, body * 0.8 + f + fbm(u, v, 5, 5, 15) * 0.35]; }, 2.2, 0.6);
+  { const A = strands(2600, 90, 1, Math.PI / 2, 0.7, 21, 0.9), B = strands(4200, 50, 0, Math.PI / 2, 0.9, 22, 0.8); layer(5, (u, v) => { const i = Math.floor(v * N) * N + Math.floor(u * N); return [A[i] * 0.8 + B[i] * 0.4, A[i] * 0.5 + B[i] * 0.3 + fbm(u, v, 6, 2, 23) * 0.5]; }, 1.8, 0.8); }
+  { const n = 26, P = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) P.push([(i + hash(i, j, 31)) / n, (j + hash(i, j, 32)) / n]); layer(6, (u, v) => { const X = Math.floor(u * n), Y = Math.floor(v * n); let a = 9, b = 9; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const p = P[((Y + j + n) % n) * n + ((X + i + n) % n)]; let dx = Math.abs(p[0] - u), dy = Math.abs(p[1] - v); dx = Math.min(dx, 1 - dx); dy = Math.min(dy, 1 - dy); const d = Math.hypot(dx, dy) * n; if (d < a) { b = a; a = d; } else if (d < b) b = d; } return sat((b - a) * 2.2) ** 0.5 + fbm(u, v, 6, 6, 33) * 0.5; }, 1.6, 0.3); }
+  layer(7, (u, v) => { const t = ((u * 24 + v * 24) % 1 + 1) % 1, s = Math.sin(t * Math.PI), w = hash(Math.floor(u * 24 + v * 24), Math.floor(v * 80), 41); return [s + 0.25 * fbm(u, v, 60, 60, 42, 2), s * 0.35 + w * 0.35 + fbm(u, v, 3, 14, 43) * 0.7]; }, 1.4, 0.55);
+  layer(8, (u, v) => { const t = ((u * 28 - v * 28) % 1 + 1) % 1; return Math.sin(t * Math.PI) * 0.8 + fbm(u, v, 30, 30, 51, 2) * 0.5; }, 1.0, 0.35);
+  { const n = 30, P = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) P.push([(i + 0.15 + 0.7 * hash(i, j, 61)) / n, (j + 0.15 + 0.7 * hash(i, j, 62)) / n, 0.4 + 0.6 * hash(i, j, 63)]); layer(9, (u, v) => { const X = Math.floor(u * n), Y = Math.floor(v * n); let h = 0, a = 9, b = 9; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const p = P[((Y + j + n) % n) * n + ((X + i + n) % n)]; let dx = Math.abs(p[0] - u), dy = Math.abs(p[1] - v); dx = Math.min(dx, 1 - dx); dy = Math.min(dy, 1 - dy); const d = Math.hypot(dx, dy) * n; h = Math.max(h, p[2] * sat(1 - d * 3.4)); if (d < a) { b = a; a = d; } else if (d < b) b = d; } const cell = sat((b - a) * 2.5); return [cell * 0.35 - h * 0.6 + fbm(u, v, 10, 10, 64) * 0.5, fbm(u, v, 5, 5, 65) * 0.8 - h * 0.25]; }, 1.2, 0.8, 1); }
+  { const A = strands(1500, 240, 1, Math.PI / 2, 0.16, 71, 0.2), B = strands(1500, 200, 0, Math.PI / 2, 0.22, 72, 0.3); layer(10, (u, v) => { const i = Math.floor(v * N) * N + Math.floor(u * N); return [A[i] * 0.8 + B[i] * 0.5, A[i] * 0.6 + B[i] * 0.4 + vn(u, v, 20, 1, 73) * 0.5]; }, 1.5, 0.7); }
+  layer(11, (u, v) => { const a = tri(u * 20 + (Math.floor(v * 40) & 1) * 0.5), b = tri(v * 20); return a * 0.6 + b * 0.5; }, 0.9, 0.3);
+  decals(out, 12); return { data: out, size: N };
+}
+
+/** Invented names, words and digits, drawn once with the system font. Red: digits in 5 x 2 cells. Green and blue: four lines of text each. */
+export const WORDS = { g: ['Falkenjoch', 'Nairs 172', 'Polizei', 'Ski school'], b: ['Rescue', 'Security', 'Val Suot', 'Engadin Cup'] };
+function decals(out, layer) {
+  const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d', { willReadFrequently: true }), font = (px, w = 700) => `${w} ${px}px "Helvetica Neue", Helvetica, Arial, sans-serif`, take = (ch) => { const d = x.getImageData(0, 0, N, N).data; for (let i = 0; i < N * N; i++) out[(layer * N * N + i) * 4 + ch] = d[i * 4]; x.fillStyle = '#000'; x.fillRect(0, 0, N, N); x.fillStyle = '#fff'; }; x.fillStyle = '#000'; x.fillRect(0, 0, N, N); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = font(118, 800); for (let i = 0; i < 10; i++) { const m = x.measureText(String(i)).width; x.save(); x.translate((i % 5 + 0.5) * N / 5, (Math.floor(i / 5) + 0.52) * N / 2); x.scale(Math.min(1, 44 / m), 1); x.fillText(String(i), 0, 0); x.restore(); } take(0);
+  for (const [ch, list] of [[1, WORDS.g], [2, WORDS.b]]) { list.forEach((w, i) => { let px = 56; x.font = font(px); const m = x.measureText(w).width; x.save(); x.translate(N / 2, (i + 0.5) * N / 4 + 2); x.scale(Math.min(1, 246 / m), 1); x.fillText(w, 0, 0); x.restore(); }); take(ch); } take(3);
+}

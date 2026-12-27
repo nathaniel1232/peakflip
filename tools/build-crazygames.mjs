@@ -41,8 +41,8 @@ if (/adsbygoogle|pagead2\.googlesyndication\.com/.test(cleanHtml)) throw new Err
 const noDomain = cleanHtml.replace('<small class="snowy" data-text=".io">.io</small>', '');
 if (noDomain === cleanHtml) throw new Error('index.html: the ".io" in the logo moved; update build-crazygames.mjs');
 // same rule: no link to the other game on peakflip.io
-const oneGame = noDomain.replace(/^.*id="celerinaBtn".*\n/m, '');
-if (oneGame === noDomain) throw new Error('index.html: the Celerina link moved; update build-crazygames.mjs');
+const oneGame = noDomain.replace(/^.*id="outlawBtn".*\n/m, '');
+if (oneGame === noDomain) throw new Error('index.html: the Ski Outlaw link moved; update build-crazygames.mjs');
 // Keep the portal presentation out of the main site's HTML and CSS.
 const portalHtml = oneGame
   .replace('</head>', '<link rel="stylesheet" href="crazygames.css">\n</head>')

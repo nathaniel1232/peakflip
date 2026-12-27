@@ -1,0 +1,30 @@
+// A cable car cabin that hangs still over the valley, solid enough to fight in and on. Used when the lift itself has none to offer.
+// Same fields as G.lifts.cabin(): x, y, z, yaw, w (across), d (along), floor, roof.
+import * as THREE from 'three';
+import { G } from '../core/G.js';
+import { Kit } from '../core/kit.js';
+import { SURF } from '../world/heightfield.js';
+
+const W = 3.5, D = 6.8, H = 2.65;
+export class StageCabin {
+  constructor(x, z, yaw, y, slope = 0) {
+    Object.assign(this, { x, z, yaw, y, vx: 0, vy: 0, vz: 0, w: W, d: D, floor: y, roof: y + H + 0.12, own: true, col: [], patches: [] }); const k = new Kit(), red = 0xa8231d, cream = 0xefe6d2, dark = 0x1c1f22;
+    k.box(W, 0.14, D, { y: -0.07, color: 0x3a3d40, mat: 'dull' }).box(W - 0.2, 0.012, D - 0.2, { y: 0.004, color: 0x2a2c2e, mat: 'matte' }).box(W + 0.06, 0.14, D + 0.06, { y: H + 0.05, color: cream, mat: 'satin', r: 0.05, seg: 2 });
+    for (const s of [-1, 1]) { k.box(0.06, 0.95, D, { x: s * W / 2, y: 0.47, color: red, mat: 'gloss' }).box(0.07, 0.07, D, { x: s * W / 2, y: 0.98, color: cream, mat: 'satin' }).box(0.06, 0.42, D, { x: s * W / 2, y: H - 0.2, color: red, mat: 'gloss' }); for (let i = 0; i <= 5; i++) k.box(0.07, 1.35, 0.07, { x: s * W / 2, y: 1.62, z: (i / 5 - 0.5) * (D - 0.07), color: dark, mat: 'satin' }); k.pipe([[s * (W / 2 - 0.1), 1.08, -D / 2 + 0.3], [s * (W / 2 - 0.1), 1.08, D / 2 - 0.3]], 0.022, { color: 0xc4c8cc, mat: 'metal', n: 8 }).pipe([[s * 0.8, H - 0.12, -D / 2 + 0.3], [s * 0.8, H - 0.12, D / 2 - 0.3]], 0.018, { color: 0xc4c8cc, mat: 'metal', n: 8 }); }
+    for (const s of [-1, 1]) { k.box(W, 0.95, 0.06, { z: s * D / 2, y: 0.47, color: red, mat: 'gloss' }).box(W, 0.07, 0.07, { z: s * D / 2, y: 0.98, color: cream, mat: 'satin' }).box(W, 0.42, 0.06, { z: s * D / 2, y: H - 0.2, color: red, mat: 'gloss' }); for (let i = 1; i < 3; i++) k.box(0.07, 1.35, 0.07, { x: (i / 3 - 0.5) * W, z: s * D / 2, y: 1.62, color: dark, mat: 'satin' }); k.ball(0.09, { x: 0.9, y: 0.62, z: s * (D / 2 + 0.03), sz: 0.4, color: 0xfff0cf, mat: 'glow', n: 14 }).ball(0.09, { x: -0.9, y: 0.62, z: s * (D / 2 + 0.03), sz: 0.4, color: 0xfff0cf, mat: 'glow', n: 14 }); }
+    for (const s of [-1, 1]) k.box(0.2, 0.03, 1.5, { x: s * 0.9, y: H - 0.03, color: 0xffe2b0, mat: 'glow', r: 0.01 }); // ceiling lamps
+    // roof: railing, hatch, and the arm it hangs from
+    const R = H + 0.12; for (const s of [-1, 1]) { k.pipe([[s * (W / 2 - 0.08), R + 0.42, -D / 2 + 0.1], [s * (W / 2 - 0.08), R + 0.42, D / 2 - 0.1]], 0.022, { color: 0xe7b53a, mat: 'satin', n: 8 }).pipe([[-W / 2 + 0.08, R + 0.42, s * (D / 2 - 0.1)], [W / 2 - 0.08, R + 0.42, s * (D / 2 - 0.1)]], 0.022, { color: 0xe7b53a, mat: 'satin', n: 8 }); for (let i = 0; i < 6; i++) k.cyl(0.018, 0.018, 0.42, { x: s * (W / 2 - 0.08), y: R + 0.21, z: (i / 5 - 0.5) * (D - 0.2), color: 0xe7b53a, mat: 'satin', n: 8 }); }
+    k.box(0.86, 0.05, 0.86, { x: -0.7, y: R + 0.03, z: 2.1, color: 0x9ba1a6, mat: 'metal' }).pipe([[-0.9, R + 0.06, 2.35], [-0.9, R + 0.13, 2.35], [-0.5, R + 0.13, 2.35], [-0.5, R + 0.06, 2.35]], 0.016, { color: dark, mat: 'dull', n: 6 }); for (const s of [-1, 1]) k.pipe([[s * 0.9, R, -0.2 + s * 0], [s * 0.55, R + 1.7, -0.1], [s * 0.2, R + 3.3, 0]], 0.11, { color: 0x4a4f54, mat: 'dull', n: 10 }); k.box(0.62, 0.3, 3.4, { y: R + 3.5, color: 0x4a4f54, mat: 'dull' }); for (let i = 0; i < 8; i++) for (const s of [-1, 1]) k.cyl(0.17, 0.17, 0.07, { x: s * 0.24, y: R + 3.76, z: -1.5 + i * 0.43, rz: Math.PI / 2, color: 0x2a2c2e, mat: 'dull', n: 16 }); for (let i = 0; i < 6; i++) k.box(0.4, 0.03, 0.03, { x: 0.2, y: R + 0.4 + i * 0.42, z: 0.12, color: 0x9ba1a6, mat: 'metal' });
+    this.group = k.build(); this.group.add(glass()); this.group.position.set(x, y, z); this.group.rotation.y = yaw; G.scene.add(this.group); this.group.add(ropes(R + 3.88, slope));
+    // solid parts
+    const P = (u, v) => ({ x: x + u * Math.cos(yaw) + v * Math.sin(yaw), z: z - u * Math.sin(yaw) + v * Math.cos(yaw) }), box = (u, v, y0, y1, hx, hz, o = {}) => { const q = P(u, v), c = G.physics.addBox({ x: q.x, y: y + (y0 + y1) / 2, z: q.z, rot: yaw, hx, hy: (y1 - y0) / 2, hz, tag: 'cabin', ...o }); this.col.push(c); return c; };
+    for (const s of [-1, 1]) { box(s * W / 2, 0, 0, H, 0.06, D / 2); box(0, s * D / 2, 0, H, W / 2, 0.06); } box(0, 0, H, H + 0.1, W / 2, D / 2); this.rail = [box(W / 2, 0, R, R + 0.7, 0.05, D / 2), box(-W / 2, 0, R, R + 0.7, 0.05, D / 2), box(0, D / 2, R, R + 0.7, W / 2, 0.05), box(0, -D / 2, R, R + 0.7, W / 2, 0.05)]; box(0.45, 0, R, R + 1.6, 0.12, 0.12); box(-0.45, 0, R, R + 1.6, 0.12, 0.12);
+    this.patches.push(G.world.addPlatform({ x, z, rot: yaw, w: W, d: D, y, surface: SURF.WOOD }), G.world.addPlatform({ x, z, rot: yaw, w: W, d: D, y: y + R, surface: SURF.WOOD })); this.lamp = G.lights?.request({ x, y: y + H - 0.35, z, color: 0xffdca8, intensity: 16, range: 9, priority: 3 });
+  }
+  /** Lets people step over the edge of the roof. */
+  open() { for (const c of this.rail) { G.physics.remove(c); this.col.splice(this.col.indexOf(c), 1); } this.rail = []; }
+  remove() { if (this.gone) return; this.gone = true; for (const c of this.col) G.physics.remove(c); for (const p of this.patches) G.world.removePatch(p); this.lamp?.free(); G.scene.remove(this.group); this.group.traverse((o) => o.geometry?.dispose?.()); }
+}
+function glass() { const g = new THREE.Group(), m = new THREE.MeshPhysicalMaterial({ color: 0x9fb4bd, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false }); for (const s of [-1, 1]) { const a = new THREE.Mesh(new THREE.PlaneGeometry(D - 0.1, 1.3), m); a.position.set(s * W / 2, 1.62, 0); a.rotation.y = Math.PI / 2; const b = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.1, 1.3), m); b.position.set(0, 1.62, s * D / 2); g.add(a, b); } return g; }
+function ropes(y, a) { const k = new Kit(); for (const s of [-0.24, 0.24]) k.pipe([[s, y + 17 - a * 170, -170], [s, y + 5 - a * 85, -85], [s, y, 0], [s, y + 5 + a * 85, 85], [s, y + 17 + a * 170, 170]], 0.032, { color: 0x25282b, mat: 'dull', n: 6, seg: 60 }); return k.build(); }
