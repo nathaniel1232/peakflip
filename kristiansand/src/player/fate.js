@@ -1,0 +1,21 @@
+// What happens when it goes wrong: knocked out, arrested, or one drink too many. Never a dead end, always a new start somewhere.
+import { G } from '../core/G.js';
+import { front } from '../world/layout.js';
+import { bring } from '../game/travel.js';
+
+// where a long evening can end
+const MORNINGS = [
+  () => ({ ...front('fort', 4), text: 'Christiansholm festning. You seem to have defended it.' }), () => ({ ...front('bystranda', 0), text: 'Bystranda. Somebody has buried your feet in the sand, with care.' }), () => ({ ...front('domkirke', 3), text: 'In front of the cathedral. Somebody left a coffee.' }),
+  () => ({ ...front('zoo', 2), text: 'Outside Dyreparken. A lion is telling everybody about it.' }), () => ({ ...front('justvikbanen', 1), text: 'Justvikbanen. The under-twelves are asking whether you can keep goal.' }), () => ({ ...front('airport', 3), text: 'Kjevik. You are holding a boarding pass for yesterday.' }), () => ({ ...front('flekkeroy', 3), text: 'Flekkerøy. There is a tunnel now, but you came by pedal boat.' }),
+];
+export class Fate {
+  constructor() { this.busy = false; const E = G.events; for (const t of ['ko', 'death']) E.on(t, (e) => { if (e.target === G.player) this.hurt(); }); E.on('arrested', () => this.arrested()); E.on('blackout', () => this.blackout()); }
+  async _out(slow = true) { this.busy = true; const p = G.player; p.surrendered = false; p.focusOn = false; if (slow) G.slow(0.35, 1.6); G.audio?.music?.set?.('none'); p._lower?.(); p.grab?.drop?.(); await new Promise((r) => setTimeout(r, slow ? 1500 : 500)); await G.fade(1, 1.1); if (p.vehicle) G.vehicles?.exit?.(p, { instant: true }); G.police?.clear?.('respawn'); }
+  async _in(q, text, sub) {
+    const p = G.player; try { await bring(q); } catch (e) { console.warn('fate', e); } const y = p.y; p.revive(); p.char?.revive?.(); if (p.char) { p.char.dead = false; } p.mode = 'foot'; p.downT = 0; p.stamina = 100; p.air = 1; p.wet = 0; p.sneak = false; p.busy = p.stagger = 0; p.script = null; p.place(q.x, y, q.z, q.yaw || 0); if (p.char?.rag) p.char.reset?.(); p._lp = null; p._gear(); p.ko = p.dead = false; G.cam.cut(); G.ai?.crowd?.fill?.(); G.weather?.snap?.(); G.sky?.refresh?.(G.camera); G.mshadow?.refresh?.(); await new Promise((r) => setTimeout(r, 900)); G.hud?.banner?.(text, sub, 'info'); await G.fade(0, 1.2); this.busy = false;
+  }
+  _later(h) { G.tod += h; while (G.tod >= 24) { G.tod -= 24; G.day++; G.events.emit('day', { day: G.day }); } }
+  async hurt() { if (this.busy || G.missions?.lost?.('hurt')) return; const sea = G.player.foot?.swim; await this._out(); const cost = Math.min(3500, Math.round((G.economy?.cash || 0) * 0.08)); if (cost) G.economy.add(-cost, 'Sykehuset'); this._later(3); G.events.emit('respawn', { why: 'hurt' }); await this._in(front('hospital', 2), 'Sykehuset', sea ? 'Fished out by a man in a very small boat' : cost ? `Bill: ${G.economy.fmt(cost)}` : 'Nothing broken'); }
+  async arrested() { if (this.busy || G.missions?.lost?.('arrested')) return; const p = G.player; p.char?.play?.('hands_up', { fade: 0.2, hold: true }); p.busy = 3; await this._out(false); const e = G.economy, fine = Math.min(9000, 600 + Math.round((e?.cash || 0) * 0.18)); if (e) { e.add(-Math.min(fine, e.cash), 'Fine'); e.loot = []; } for (const k of Object.keys(p.inv)) if (!['fists'].includes(k)) delete p.inv[k]; p.weapon = 'x'; p.equip('fists'); this._later(5); G.events.emit('respawn', { why: 'arrested' }); await this._in(front('police', 2), 'Released', 'They kept your weapons and your loot'); }
+  async blackout() { if (this.busy) return; if (G.missions?.active && !G.missions.allowDrunk) { G.player.drunk = 0.75; return; } const p = G.player; p.char?.play?.('sleep_ground', { fade: 0.5, hold: true }); p.busy = 4; await this._out(false); let i = Math.floor(Math.random() * MORNINGS.length); if (i === this._m) i = (i + 1) % MORNINGS.length; this._m = i; const q = MORNINGS[i](), h = G.tod, to = 7 + Math.random() * 2.5; this._later(to > h ? to - h : to + 24 - h); const lost = Math.min(1200, Math.round((G.economy?.cash || 0) * 0.1)); if (lost) G.economy.add(-lost, 'Last night'); p.drunk = 0.18; G.events.emit('respawn', { why: 'blackout' }); await this._in(q, 'The next morning', q.text); }
+}

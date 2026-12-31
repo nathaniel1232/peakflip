@@ -611,16 +611,17 @@
   @media (min-width: 1280px) { body.ads-on .adrail { display: block; } }
 
   /* ---------- Winter Pass ---------- */
-  /* The other game on this site: a picture card in the empty left column, so it never pushes the menu down. Not on phones: it has only been tested with a keyboard and a mouse. */
-  .newGame { grid-column: 1; grid-row: 1; justify-self: start; align-self: start; position: relative; width: min(300px, 100%); overflow: hidden; border-radius: 18px; background: #0f2747; color: #fff; text-align: left; text-decoration: none; transition: background .15s, transform .18s; }
+  /* The other games on this site: picture cards in the empty left column, so they never push the menu down. Not on phones: they have only been tested with a keyboard and a mouse. */
+  .newGames { grid-column: 1; grid-row: 1; justify-self: start; align-self: start; display: grid; gap: 14px; width: min(300px, 100%); }
+  .newGame { position: relative; overflow: hidden; border-radius: 18px; background: #0f2747; color: #fff; text-align: left; text-decoration: none; transition: background .15s, transform .18s; }
   .newGame:hover, .newGame:focus-visible { background: #1b4272; transform: translateY(-2px); }
   .newGame img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: 75% 50%; }
   .newGame i { position: absolute; left: 10px; top: 10px; padding: 5px 10px; border-radius: 99px; background: var(--gold); color: #10233f; font-size: 12px; font-weight: 800; font-style: normal; line-height: 1.1; }
   .newGame b { display: block; padding: 11px 14px 0; font: 400 25px/1.1 'Lilita One', system-ui, sans-serif; }
   .newGame small { display: block; padding: 3px 14px 13px; font-size: 13px; font-weight: 700; color: #dbeafe; }
   @media (min-width: 761px) and (max-width: 1080px) { .newGame b { padding: 8px 10px 10px; font-size: 19px; } .newGame small { display: none; } .newGame i { left: 6px; top: 6px; } }
-  @media (max-width: 760px) { .newGame { align-self: center; width: min(420px, 100%); flex: none; } }
-  @media (hover: none) and (pointer: coarse) { .newGame { display: none; } }
+  @media (max-width: 760px) { .newGames { align-self: center; width: min(420px, 100%); flex: none; } }
+  @media (hover: none) and (pointer: coarse) { .newGames { display: none; } }
   .passBar { display: flex; flex-direction: column; gap: 6px; width: min(420px, 92vw); margin: 4px auto 0; padding: 10px 16px 11px; border-radius: 18px; background: rgba(10,32,64,.55); text-align: left; transition: background .15s, transform .18s; }
   .passBar:hover { background: rgba(10,32,64,.75); transform: translateY(-1px); }
   .passTop { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; }
@@ -729,7 +730,7 @@
       </div>
       <div class="privacyNote hidden" id="privacyNote" role="note">Peak Flip saves your progress, scores and name online. <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a><button id="privacyOk" type="button">OK</button></div>
     </section>
-    <a id="outlawBtn" class="newGame noCg" href="/celerina/"><img src="/img/ski-outlaw.jpg" width="640" height="360" alt="" draggable="false"><i>New game</i><b>Ski Outlaw</b><small>Open-world ski town. Play it free</small></a>
+    <div class="newGames noCg"><a id="outlawBtn" class="newGame" href="/celerina/"><img src="/img/ski-outlaw.jpg" width="640" height="360" alt="" draggable="false"><i>New game</i><b>Ski Outlaw</b><small>Open-world ski town. Play it free</small></a><a id="sorlandBtn" class="newGame" href="/kristiansand/"><img src="/img/sorland-outlaw.jpg" width="640" height="360" alt="" draggable="false"><i>Early version</i><b>Sørland Outlaw</b><small>Open-world Kristiansand. Play it free</small></a></div>
     <section class="homeRight">
       <button id="lbBtn" class="lbHead"><span id="icTrophy"></span><span class="snowy" data-text="leaderboard">leaderboard</span></button>
       <div class="lbTabs">

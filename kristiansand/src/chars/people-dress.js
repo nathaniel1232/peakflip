@@ -1,0 +1,53 @@
+// From a look (see looks.js) to a list of modelled parts, a palette and body proportions.
+//
+// outfit   a set of [top, legs, shoes, hands]; look.top, legs, shoes, hands replace single pieces
+// tops     none tee tank shirtS shirt knit hoodie jacket shell suit policeS hivis sundress dressS swim
+// legs     shorts sportshorts bikeshorts skirt jeans trousers tights oilskin none
+// shoes    trainers football (long socks) sandals barefoot shoes boots heels
+// head     none cap policecap beanie headband helmet, and models on the head: straw bikehelmet hardhat firehelmet chefhat rainhat
+// eyes     none glasses sunglasses;  extra: backpack scarf bib apron
+// print    0 plain, 1 sailor stripes, 2 fine stripes, 3 checks, 4 small flowers, 5 big leaves, 6 dots, 7 broad bands, 8 upright stripes
+// sign     0 none, 1 Politi, 2 Just with a number, 3 cross, 4 Vekter, 5 visiting team with a number, 6 Grevling, 7 Brannvern
+import { BONES, MORPHS } from './people-shader.js';
+import { BI } from './skeleton.js';
+const mix = (a, b, t) => a + (b - a) * t, sat = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+const h01 = (s, k) => { const x = Math.sin((s + 1.37) * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+
+const SETS = {
+  casual: ['tee', 'jeans', 'trainers', 'bare'], summer: ['tee', 'shorts', 'trainers', 'bare'], beach: ['tank', 'shorts', 'sandals', 'bare'], swim: ['swim', 'swimlegs', 'barefoot', 'bare'], sundress: ['sundress', 'none', 'sandals', 'bare'], dress: ['dressS', 'none', 'sandals', 'bare'], skirt: ['tank', 'skirt', 'sandals', 'bare'],
+  shirt: ['shirtS', 'shorts', 'sandals', 'bare'], smart: ['shirtS', 'trousers', 'shoes', 'bare'], bar: ['shirt', 'trousers', 'shoes', 'bare'], suit: ['suit', 'trousers', 'shoes', 'bare'], hoodie: ['hoodie', 'jeans', 'trainers', 'bare'], jacket: ['jacket', 'jeans', 'trainers', 'bare'], rain: ['shell', 'trousers', 'boots', 'bare'], sweater: ['knit', 'jeans', 'trainers', 'bare'],
+  police: ['policeS', 'trousers', 'boots', 'bare'], worker: ['hivis', 'trousers', 'boots', 'bare'], medic: ['shirtS', 'trousers', 'trainers', 'bare'], guard: ['jacket', 'trousers', 'shoes', 'bare'], fire: ['shell', 'trousers', 'boots', 'gloves'], chef: ['shirt', 'trousers', 'shoes', 'bare'], fisher: ['knit', 'oilskin', 'boots', 'bare'], football: ['tee', 'sportshorts', 'football', 'bare'], sport: ['tee', 'sportshorts', 'trainers', 'bare'], cycling: ['tee', 'bikeshorts', 'trainers', 'bare'],
+};
+// names from the winter game, so that an old look still gets dressed
+const OLD = { ski: 'casual', coat: 'smart', fur: 'dress', instructor: 'jacket', race: 'cycling' }, OLDTOP = { puffer: 'hoodie', race: 'jacket', coat: 'suit', coatw: 'jacket', fur: 'jacket', police: 'policeS', dress: 'sundress' }, OLDLEG = { skipants: 'trousers', racepants: 'sportshorts' }, OLDSHOE = { skiboots: 'trainers', winterboots: 'boots' }, OLDHEAD = { furhat: 'none' };
+/** models worn on the head: gear-summer.js */
+export const HATS = new Set(['straw', 'bikehelmet', 'hardhat', 'firehelmet', 'chefhat', 'rainhat']);
+const SHORT = new Set(['tee', 'shirtS', 'policeS', 'hivis']), COLLAR = new Set(['shell', 'knit', 'suit', 'shirt', 'jacket', 'hoodie', 'shirtS', 'policeS']), BARE = new Set(['shorts', 'sportshorts', 'bikeshorts', 'skirt', 'none']);
+const SKIN = [0xba9079, 0xae816b, 0x966a52, 0x734d39, 0x4f3528, 0x33221a];   // measured skin is much darker than it looks: a white wall is 0.8, fair skin 0.35
+const lerpHex = (a, b, t) => { let r = 0; for (const s of [16, 8, 0]) r |= Math.round(mix((a >> s) & 255, (b >> s) & 255, t)) << s; return r; };
+export const skinColor = (t) => { const k = sat(t) * (SKIN.length - 1), i = Math.min(SKIN.length - 2, Math.floor(k)); return lerpHex(SKIN[i], SKIN[i + 1], k - i); };
+const luma = (h) => ((h >> 16) & 255) * 0.3 + ((h >> 8) & 255) * 0.6 + (h & 255) * 0.1;
+
+export function dress(look, meta) {
+  const l = look || {}, C = l.colors || {}, fem = l.sex === 'f', S = fem ? 'F' : 'M', set = SETS[l.outfit] || SETS[OLD[l.outfit]] || SETS.casual, extra = l.extra || [], parts = [], ids = meta.ids || (meta.ids = Object.fromEntries(Object.keys(meta.parts).map((k, i) => [k, i]))), put = (n) => { if (n && ids[n] !== undefined && !parts.includes(ids[n])) { parts.push(ids[n]); return true; } return false; };
+  let top = l.top || set[0], legs = l.legs || set[1], shoes = l.shoes || set[2]; const hands = l.hands || set[3]; top = OLDTOP[top] || top; legs = OLDLEG[legs] || legs; shoes = OLDSHOE[shoes] || shoes; const swim = top === 'swim'; if (swim) { top = fem ? 'swimtop' : 'none'; if (legs === 'swimlegs') legs = fem ? 'bikeshorts' : 'sportshorts'; }
+  if (top === 'tank') top = fem ? 'tankF' : 'tee'; const mesh = top === 'tee' && fem ? 'teeF' : top, own = mesh === 'teeF' || top === 'tankF' || top === 'swimtop' || top === 'sundress' || top === 'dressS', gown = top === 'sundress' || top === 'dressS';
+  // clothes, then whatever skin they leave free
+  if (top !== 'none') put(mesh) || put('shirt'); if (gown) legs = legs === 'tights' ? 'tights' : 'none'; if (legs === 'none' || legs === 'skirt') put('bikeshorts'); if (legs !== 'none') put(legs) || put('trousers');
+  if (top === 'none' || top === 'tankF' || top === 'swimtop' || top === 'sundress' || top === 'dressS') put(top === 'none' ? 'torsoM' : 'torsoF'); if (SHORT.has(top) || top === 'none' || own) put(own ? 'armF' : 'armM'); if (BARE.has(legs)) put('leg' + S);
+  if (shoes === 'football') { put('socksL'); put('trainers'); } else if (shoes === 'trainers') { if (BARE.has(legs)) put('socks'); put('trainers'); } else if (shoes === 'sandals') { put('foot' + S); put('sandals'); } else if (shoes === 'barefoot') put('foot' + S); else if (shoes === 'boots') { if (BARE.has(legs)) put('socks'); put('winterboots'); } else put(shoes) || put('shoes');
+  if (hands === 'gloves') put('gloves'); else if (hands === 'thin') put('thin' + S); else put('hands' + S);
+  if (top === 'suit') put('collar'); if (top === 'shirt') put('collarB'); if (top === 'shirtS' || top === 'policeS') put('collarO') || put('collarB'); if (top === 'shirt' && hands === 'bare') put('fore' + S); for (const n of ['head', 'eyes', 'lash', 'teeth']) put(n + S);
+  let hat = l.head || 'none'; hat = OLDHEAD[hat] || hat; const model = HATS.has(hat) ? hat : null, eyes = l.eyes === 'goggles' ? 'none' : l.eyes || 'none', style = l.hair?.style || 'short', big = hat === 'helmet' || hat === 'beanie' || hat === 'firehelmet'; if (!model && hat !== 'none') put(hat === 'cap' && l.outfit === 'police' ? 'policecap' : hat);
+  if (style !== 'bald') { const long = ['long', 'pony', 'mullet', 'bob'].includes(style); if (long && (big || model || hat === 'cap' || (hat === 'headband' && style !== 'pony'))) put('under_' + (style === 'bob' ? 'bob' : 'long') + S); if (!big) put((model || hat === 'cap' || (hat === 'headband' && long && style !== 'pony') ? (style === 'buzz' ? 'hair_buzz' : 'hair_slick') : 'hair_' + style) + S); }
+  if (l.beard > 1) put('beard_' + Math.min(3, l.beard)); if (eyes !== 'none') { put(eyes); if (eyes === 'sunglasses') put('sunLens'); } for (const e of extra) put(e);
+
+  const a = C.a ?? 0x2b3a4a, pale = top === 'suit' && C.shirt === undefined && luma(C.b ?? 0) > 140, plain = top === 'tee' || top === 'tankF' || top === 'swimtop', b = C.b ?? (plain || top === 'shirtS' ? a : lerpHex(a, 0x101114, 0.4)), skin = skinColor(l.skin ?? 0.15), pants = C.pants ?? 0x2a3444, boots = C.boots ?? 0x1c1d20, dark = lerpHex(a, 0x101114, 0.55);
+  const colors = { a, b: pale ? lerpHex(a, 0x101114, 0.45) : b, trim: C.trim ?? (plain || top === 'shirtS' ? a : gown ? b : dark), pants: gown ? dark : pants, pantsB: C.pantsB ?? (legs === 'oilskin' ? 0x23262a : lerpHex(pants, luma(pants) > 90 ? 0x2a2c30 : 0x8a8f96, 0.25)), boots, bootsB: C.bootsB ?? (shoes === 'trainers' || shoes === 'football' ? 0xe2dfd6 : lerpHex(boots, 0x5a5046, 0.4)), gloves: C.gloves ?? (hands === 'bare' ? 0xe4e2da : 0x1a1b1e), head: C.head ?? 0x23262b, headB: C.headB ?? C.head ?? 0x15171a, hair: l.hair?.color ?? 0x33241a, skin, lens: C.lens ?? 0x2e2723, strap: C.strap ?? (eyes === 'glasses' ? [0x1a1b1e, 0x3a2416, 0x54585e, 0x8a6b3a, 0x1a1b1e][Math.floor(h01(l.face ?? 0, 33) * 5)] : 0x15171a), scarf: C.print ?? C.scarf ?? C.b ?? 0x6e2a28, shirt: C.shirt ?? (top === 'shirt' || top === 'shirtS' || top === 'policeS' ? a : pale ? b : 0xe6e2d8), lips: C.lips ?? lerpHex(skin, lerpHex(fem ? 0x7e383a : 0x7a3e38, fem ? 0x54262a : 0x4a2a27, sat((130 - luma(skin)) / 70)), fem ? 0.56 : 0.45), iris: C.iris ?? ((l.skin ?? 0.15) > 0.26 ? [0x3a2719, 0x453620, 0x2a1c12, 0x33241a] : [0x3a2719, 0x453620, 0x3c4a35, 0x34495a, 0x2b3a49, 0x3f5666])[Math.floor(h01(l.face ?? 0, 9) * ((l.skin ?? 0.15) > 0.26 ? 4 : 6))], dark: 0x1a1214, metal: 0xb8bcc2 };
+  // proportions
+  const bd = l.build ?? 0.4, k = bd - 0.4, scale = new Float32Array(BONES * 3).fill(1), set3 = (i, x, y, z) => { scale[i * 3] = x; scale[i * 3 + 1] = y; scale[i * 3 + 2] = z; }, f = fem && !own ? 1 : 0;
+  const hp = [mix(1, 0.98, f) * (1 + k * 0.2), 1, mix(1, 0.99, f) * (1 + k * 0.3)], sp = [mix(1, 0.86, f) * (1 + k * 0.26), 1, mix(1, 0.88, f) * (1 + k * 0.5)], ch = [mix(1, 0.9, f) * (1 + k * 0.16), 1, mix(1, 0.94, f) * (1 + k * 0.26)]; set3(BI.hips, ...hp); set3(BI.spine, ...sp); set3(BI.chest, ...ch); set3(BI.neck, 1 + k * 0.12, 1, 1 + k * 0.12); set3(42, 1 + k * 0.1, 1, 1 + k * 0.1); set3(43, ...ch);
+  const arm = mix(1, 0.87, f) * (1 + k * 0.2), thigh = mix(1, 0.97, fem ? 1 : 0) * (1 + k * 0.2), shin = mix(1, 0.93, fem ? 1 : 0) * (1 + k * 0.12); for (const s of ['L', 'R']) { const j = s === 'R' ? 1 : 0; set3(BI['clav' + s], mix(1, 0.94, f), 1, mix(1, 0.94, f) * (1 + k * 0.15)); for (const q of [BI['arm' + s], BI['fore' + s], 26 + j, 28 + j, 30 + j, 32 + j]) set3(q, arm, 1, 1); for (const q of [BI['thigh' + s], 34 + j]) set3(q, thigh, 1, thigh); set3(36 + j, (thigh + shin) / 2, 1, (thigh + shin) / 2); set3(BI['shin' + s], shin, 1, shin); for (const q of [38 + j, 40 + j]) set3(q, 1 + k * 0.18, 1, 1 + k * 0.25); }
+  const sign = l.sign ?? { police: 1, medic: 3, fire: 7 }[l.outfit] ?? 0;
+  return { parts, colors, scale, print: l.print || 0, hat: model, hatC: [colors.head, colors.headB], body: [sign + (COLLAR.has(top) ? 8 : 0) + (top === 'hoodie' ? 0.3 : top === 'shell' || top === 'policeS' || top === 'hivis' || top === 'jacket' ? 0.08 : 0.02), fem ? 1 : 0, l.age ?? 0.3], beard: [(l.beard ?? 0) + (style === 'bald' ? 8 : 0), top === 'none' || legs === 'oilskin' ? 9 : meta.parts[mesh]?.hem ?? 9, hands === 'gloves' ? 0.012 : hands === 'bare' && top !== 'shirt' ? -1 : 0, legs === 'tights' || BARE.has(legs) ? 0 : shoes === 'boots' ? 0.021 : 0.012], morph: new Float32Array(MORPHS) };
+}
