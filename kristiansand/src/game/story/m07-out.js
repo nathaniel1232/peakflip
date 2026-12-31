@@ -11,8 +11,8 @@ const hyp = Math.hypot, R = Math.random;
 const YARD = { x: -2690, z: -806, yaw: -2.4 }, PASS = { x: -2697.5, z: -811.5, yaw: -2.4 }, ROOF = { x: -2674, z: -776, yaw: -2.2 }, SKIP = { x: -2699.2, z: -753.4, yaw: 0.8 };
 const CARS = { front: { x: -2661, z: -762.4, yaw: -0.78 }, yard: { x: -2708.5, z: -820.7, yaw: -0.77 }, roof: { x: -2707.5, z: -760, yaw: -2.35 } }, WALK = { front: { x: -2665.5, z: -757.8 }, yard: { x: -2704.8, z: -816.6 }, roof: { x: -2703.4, z: -757 } };
 export const QUAY = { x: -4004, z: 1806 }, BOAT = { x: -4000, z: 1833, yaw: 1.5 }, COVE = { x: -3018, z: 2044, yaw: 1.4 }, ROCK = { x: -3012, z: 2064, yaw: Math.PI };
-/** Between the skerries west of Bragdøya into the sound. Never less than 2.1 m deep and 8 m from anything dry, checked on the map as it is now. The police boats need 2.5. */
-export const WAY = [[-3640, 2236], [-3500, 2238], [-3432, 2185], [-3422, 2120], [-3384, 2064], [-3318, 2002], [-3262, 2003], [-3225, 2017], [-3185, 2026], [-3110, 2039], [-3018, 2036]];
+/** Between the skerries west of Bragdøya into the sound. Never less than 2.1 m deep, 8 m from anything dry and 17 m from the pier with the moored boats, checked on the map as it is now. The police boats need 2.5. */
+export const WAY = [[-3640, 2236], [-3510, 2234], [-3466, 2210], [-3435, 2177], [-3422, 2120], [-3384, 2064], [-3318, 2002], [-3262, 2003], [-3225, 2017], [-3185, 2026], [-3110, 2039], [-3018, 2036]];
 
 async function wayOut(d, S, k) {
   const p = G.player, H = S.hold, o = d.other; if (o) { o.job = null; o.char?.stop?.(0.2); } if (k === 0) {

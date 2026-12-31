@@ -17,7 +17,10 @@ export class City {
   /** Extra parts register here: { name, update?(dt, x, z), ready?(x, z) }. */
   add(p) { this.parts.push(p); return p; }
   /** Loads the surroundings of a point completely, for the start and after travelling. */
-  async ready(x, z, r = 200, progress) { await this.stream.ready(x, z, r, progress); this.solid.addAll(); for (const p of this.parts) await p.ready?.(x, z); this.shade.update(x, z, true); this._lx = x; this._lz = z; }
+  async ready(x, z, r = 200, progress) {
+    G.hurry = (G.hurry || 0) + 1; // behind a black picture loading comes first: hardly anything is drawn and the slices of work are longer
+    try { await this.stream.ready(x, z, r, progress); this.solid.addAll(); for (const p of this.parts) await p.ready?.(x, z); this.shade.update(x, z, true); this._lx = x; this._lz = z; } finally { G.hurry--; }
+  }
   update(dt) {
     const c = G.camera.position, p = G.player, x = p ? (p.x + (p.vehicle?.vx ?? p.vx ?? 0) * 2.5) : c.x, z = p ? (p.z + (p.vehicle?.vz ?? p.vz ?? 0) * 2.5) : c.z, far = p && Math.hypot(c.x - p.x, c.z - p.z) > 300; const fx = far ? c.x : x, fz = far ? c.z : z; this.stream.update(G.stream.inbox.length > 30 ? 9 : 4); if ((this._t -= G.rawDt) <= 0) { this._t = 0.12; this.stream.plan(fx, fz); this.solid.update(p ? p.x : c.x, p ? p.z : c.z); }
     this.shade.update(c.x, c.z); this.water.update(dt, G.camera); for (const q of this.parts) q.update?.(dt, fx, fz);

@@ -39,7 +39,7 @@ export class PolyPipeline extends Pipeline {
   }
   /** Far too slow: two steps smaller at once, so that nobody waits long for a smooth picture. The rest as in the detailed look. */
   adapt(ms, target = 16.9) {
-    if (this.dynamic && this._css && ms < 500) { this._now = (this._now ?? ms) * 0.88 + ms * 0.12; this._wait = (this._wait || 0) + 1; if (this._wait > 20 && this._now > 30 && this.scale > this.minScale + 0.02 && !(this.gpuMs && this.gpuMs < 14)) { this._wait = 0; this._avg = 0; this._ad = 0; this._try = null; this.scale = Math.max(this.minScale, this.scale > 0.8 ? 0.67 : this.minScale); this.resize(...this._css); return; } }
+    if (this.dynamic && this._css) { this._now = (this._now ?? ms) * 0.88 + ms * 0.12; this._wait = (this._wait || 0) + Math.min(ms, 200); if (this._wait > 700 && this._now > 30 && this.scale > this.minScale + 0.02 && !(this.gpuMs && this.gpuMs < 14)) { this._wait = 0; this._avg = 0; this._ad = 0; this._try = null; this.scale = Math.max(this.minScale, this.scale > 0.8 ? 0.67 : this.minScale); this.resize(...this._css); return; } }
     super.adapt(ms, target);
   }
   /** Four bytes a pixel where the graphics card can draw into it, else eight. */
